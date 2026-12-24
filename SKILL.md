@@ -3,16 +3,16 @@ name: modx-fenom
 description: >-
   Writes and edits MODX Revolution templates, chunks, and snippets using Fenom
   and pdoTools. Use when working with Fenom syntax, pdoTools parser, MODX chunks,
-  snippets, TV/MIGX fields, @INLINE/@FILE templates, or this project's Fenom .tpl files.
+  snippets, TV/MIGX fields, @INLINE/@FILE templates, or Fenom .tpl files.
+license: MIT
 ---
 
 # MODX Revolution + Fenom (pdoTools)
 
-## Project context
+## Compatibility and project conventions
 
-- Stack: **MODX Revolution 2.8.3-pl**, templating via **Fenom** (pdoTools).
-- Local copy of the site lives in this workspace.
-- **Snippets** are created in the MODX admin and invoked from templates/chunks — do not invent on-disk snippet PHP unless the user asks. Provide snippet code for the user to paste into the manager when needed.
+- These patterns were developed for MODX Revolution 2.8.3-pl with Fenom and pdoTools. Check the installed versions and system settings before applying them to other versions.
+- Follow the project’s existing snippet workflow. For snippets managed in the MODX manager, provide PHP code to paste into the manager; for file-backed snippets, follow the repository conventions.
 - Prefer Fenom over classic `[[...]]` tags in new template/chunk code.
 
 Sources distilled into this skill:
@@ -42,7 +42,7 @@ Read this skill when the task involves:
 | MODX | Fenom |
 | --- | --- |
 | `[[+id]]` | `{$id}` |
-| `[[+id:default=`test`]]` | `{$id ?: 'test'}` |
+| ``[[+id:default=`test`]]`` | `{$id ?: 'test'}` |
 | `[[*pagetitle]]` | `{$_modx->resource.pagetitle}` or `{'pagetitle' \| resource}` |
 | `[[*tv_name]]` | `{$_modx->resource.tv_name}` |
 | `[[$chunk]]` | `{include 'chunk'}` or `{'chunk' \| chunk}` |
@@ -90,31 +90,9 @@ Do not confuse **chunk variables** from a snippet (`{$pagetitle}`) with **global
 {/foreach}
 ```
 
-## Snippets (admin)
+## Snippets
 
-Snippets return a string. Typical pattern for MIGX → JSON-LD (from project):
-
-```php
-<?php
-$migx = $modx->resource->getTVValue('faq');
-$arr = json_decode($migx, true);
-$qaJson = '';
-foreach ($arr as $v) {
-    $question = str_replace('"', '', $v['q']);
-    $answer = str_replace('"', '', $v['a']);
-    $qaJson .= '{
-    "@type": "Question",
-    "name": "'.$question.'",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "'.$answer.'"
-    }},';
-}
-$qaJson = mb_substr($qaJson, 0, -1);
-return $qaJson;
-```
-
-Call from Fenom: `{'!faqJson' | snippet}` or `{$_modx->runSnippet('!faqJson')}`.
+Snippets return a string. For a manager-managed snippet, provide the PHP code and the Fenom call site. For a worked example of converting a MIGX FAQ TV to JSON-LD, see [examples.md](references/examples.md#faq-json-ld-snippet).
 
 ## System settings (awareness only)
 
@@ -132,13 +110,13 @@ Call from Fenom: `{'!faqJson' | snippet}` or `{$_modx->runSnippet('!faqJson')}`.
 
 1. Match existing project Fenom style (modifier form vs `$_modx->` methods).
 2. For new UI in chunks/templates — write Fenom, not classic MODX tags.
-3. For new business logic — give PHP snippet code for the manager + Fenom call site.
+3. For new business logic, follow the project’s snippet workflow and provide the Fenom call site.
 4. If JS braces are present — wrap with `{ignore}` or use registration modifiers.
 5. For deep syntax / modifiers / parser bindings — open the reference files below.
 
 ## References
 
-- [fenom-syntax.md](fenom-syntax.md) — syntax, `$_modx`, `$_pls`, caching, auth, extends
-- [fenom-modifiers.md](fenom-modifiers.md) — built-in, PCRE, custom modifiers
-- [pdo-parser.md](pdo-parser.md) — `@INLINE` / `@FILE` / `@TEMPLATE`, getChunk, fastField
-- [examples.md](examples.md) — cheatsheet + project patterns
+- [fenom-syntax.md](references/fenom-syntax.md) — syntax, `$_modx`, `$_pls`, caching, auth, extends
+- [fenom-modifiers.md](references/fenom-modifiers.md) — built-in, PCRE, custom modifiers
+- [pdo-parser.md](references/pdo-parser.md) — `@INLINE` / `@FILE` / `@TEMPLATE`, getChunk, fastField
+- [examples.md](references/examples.md) — cheatsheet and worked examples

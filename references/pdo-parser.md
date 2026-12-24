@@ -39,7 +39,7 @@ Body inline in the call. **Critical:** classic `[[+...]]` inside INLINE is parse
 &tpl=`@INLINE <p>[[+id]] - [[+pagetitle]]</p>`
 
 {* GOOD — use {{+}} or Fenom {$id} *}
-&tpl=`@INLINE <p>{{+id}} - {{+pagetitle:default=`название`}}</p>`
+&tpl=`@INLINE <p>{{+id}} - {{+pagetitle:default=`title`}}</p>`
 &tpl=`@INLINE <p>{$id} - {$pagetitle}</p>`
 ```
 
@@ -99,7 +99,7 @@ Fenom equivalent: `{15 | resource : 'pagetitle'}`.
 - Fenom arrived in pdoTools 2.0+.
 - Mixed Fenom + classic MODX tags in one chunk is allowed; pure Fenom skips modParser.
 - See [fenom-syntax.md](fenom-syntax.md) for settings and syntax.
-- See [SKILL.md](SKILL.md) for project workflow.
+- See [SKILL.md](../SKILL.md) for the agent workflow.
 
 ## Disable
 

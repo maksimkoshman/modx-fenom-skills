@@ -123,39 +123,40 @@
 {/if}
 ```
 
-## Project: FAQ JSON-LD snippet
+## FAQ JSON-LD snippet
 
 Create snippet `faqJson` in admin (TV `faq` is MIGX with fields `q` / `a`):
 
 ```php
 <?php
 $migx = $modx->resource->getTVValue('faq');
-$arr = json_decode($migx, true);
-$qaJson = '';
-foreach ($arr as $v) {
-    $question = str_replace('"', '', $v['q']);
-    $answer = str_replace('"', '', $v['a']);
-    $qaJson .= '{
-    "@type": "Question",
-    "name": "'.$question.'",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "'.$answer.'"
-    }},';
+$rows = json_decode($migx, true);
+$questions = [];
+foreach (is_array($rows) ? $rows : [] as $row) {
+    if (!is_array($row) || !isset($row['q'], $row['a'])) {
+        continue;
+    }
+    $questions[] = [
+        '@type' => 'Question',
+        'name' => (string) $row['q'],
+        'acceptedAnswer' => [
+            '@type' => 'Answer',
+            'text' => (string) $row['a'],
+        ],
+    ];
 }
-$qaJson = mb_substr($qaJson, 0, -1);
-return $qaJson;
+return json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => $questions,
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
 ```
 
 Template call:
 
 ```fenom
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [{'!faqJson' | snippet}]
-}
+{'!faqJson' | snippet}
 </script>
 ```
 
